@@ -1,0 +1,28 @@
+# Axonyx Discover — public deployment.
+# Pulls the prebuilt image from GHCR (no source required) and runs the console.
+#
+#   cp .env.example .env      # fill in any credentials / settings you need
+#   docker compose up -d
+#   open http://<this-host>:3002/shadow-ai/
+#
+# To update:  docker compose pull && docker compose up -d
+services:
+  discover:
+    image: ghcr.io/axonyxai/discover:latest   # ← set to your published image
+    container_name: axonyx-discover
+    # The image's default entrypoint is the CLI; clear it and run the web console.
+    entrypoint: []
+    command: ["node", "src/server.js"]
+    ports:
+      - "3002:3002"               # console at http://host:3002/shadow-ai/
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: "production"
+      PORT: "3002"
+      BASE_PATH: "/shadow-ai"
+      SHADOW_AI_DB: "/data/shadow-ai.db"
+    volumes:
+      - ./data:/data              # SQLite DB persists here — keep this volume
+      - ./reports:/reports
+    restart: unless-stopped
