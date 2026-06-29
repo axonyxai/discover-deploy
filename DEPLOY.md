@@ -46,7 +46,31 @@ The image is pulled from the public registry automatically.
 http://<this-host>:3002/shadow-ai/
 ```
 
-Put it behind your own reverse proxy / TLS if exposing it beyond localhost.
+You'll be asked to **sign in** — use one of the accounts provided to you. Put it
+behind your own reverse proxy / TLS if exposing it beyond localhost (and set
+`COOKIE_SECURE=1` once you do).
+
+---
+
+## Login accounts & trial
+
+- **Login is required by default.** The image ships with a set of accounts; the
+  credentials are provided to you separately. To use your own instead, set
+  `DISCOVER_USERS="user:password,user2:password2"` in `.env` — passwords are
+  scrypt-hashed on first boot and the plaintext is never stored.
+- **Sessions** are signed cookies. Set `SESSION_SECRET` to a long random string so
+  they survive restarts and work across multiple replicas; otherwise one is
+  generated and saved in the DB on first boot.
+- **Each instance is time-boxed.** After `TRIAL_DAYS` (default **60**) it disables
+  itself and shows a "trial ended" screen — your data stays in the volume, it's
+  just locked. `TRIAL_SCOPE=instance` starts the clock at first boot (all logins
+  expire together); `TRIAL_SCOPE=user` gives each login its own 60-day window from
+  its first sign-in. Set `TRIAL_DAYS=0` for no limit.
+- To run **without** login or the time-box (e.g. behind your own SSO), set
+  `DISCOVER_AUTH=off`.
+
+> The trial clock and accounts live in the SQLite DB on the mounted `./data`
+> volume, so they persist across restarts and image updates.
 
 ---
 
