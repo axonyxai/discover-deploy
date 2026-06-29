@@ -72,6 +72,11 @@ behind your own reverse proxy / TLS if exposing it beyond localhost (and set
   treated as the 60-day maximum, so the trial can never be disabled or extended.
   `TRIAL_SCOPE=instance` starts the clock at first boot (all logins expire together);
   `TRIAL_SCOPE=user` gives each login its own window from its first sign-in.
+- **Extending the trial requires a license from Axonyx.** A licensed/paid instance
+  sets `DISCOVER_LICENSE=<signed key>` to extend or remove the time-box (login is
+  still required). The key is cryptographically signed — the **only** way to extend
+  the trial; a missing, invalid, or tampered key is ignored and the 60-day trial
+  applies. Contact Axonyx for a key.
 
 > The trial clock and accounts live in the SQLite DB on the mounted `./data`
 > volume, so they persist across restarts and image updates.
