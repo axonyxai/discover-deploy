@@ -46,24 +46,19 @@ The image is pulled from the public registry automatically.
 http://<this-host>:3002/shadow-ai/
 ```
 
-On first run the app shows your **generated login credentials** on a one-time setup
-screen (`/shadow-ai/credentials`) — they're also written to `credentials.txt` in the
-`./data` volume and printed in `docker compose logs`. **Save them, then dismiss the
-screen.** After that, **sign in**. Do the first run somewhere private (localhost /
-internal), and put it behind your own reverse proxy / TLS before exposing it (set
+You'll be asked to **sign in** with one of the accounts from your master list. Put it
+behind your own reverse proxy / TLS if exposing it beyond localhost (and set
 `COOKIE_SECURE=1` once you do).
 
 ---
 
 ## Login accounts & trial
 
-- **Login is required by default.** On first boot the app **generates** the accounts
-  and shows them once on `/shadow-ai/credentials` (also in `credentials.txt` in the
-  `./data` volume and the container logs). The reveal disappears after you dismiss it
-  or sign in for the first time. To use your **own** accounts instead, set
+- **Login is required by default.** The image is preloaded with a fixed set of
+  accounts; the operator holds the plaintext **master list** (only hashes ship, and
+  the app never displays passwords). To use your **own** master list instead, set
   `DISCOVER_USERS="user:password,user2:password2"` in `.env` (scrypt-hashed on first
-  boot, plaintext never stored, no on-screen reveal). `DISCOVER_SEED_COUNT` controls
-  how many are generated (default 10).
+  boot, plaintext never stored or shown).
 - **Sessions** are signed cookies. Set `SESSION_SECRET` to a long random string so
   they survive restarts and work across multiple replicas; otherwise one is
   generated and saved in the DB on first boot.
